@@ -55,16 +55,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     setTheme(newMode);
 
-    localStorage.setItem(
-      "theme",
-      newMode
-    );
+    try {
+      localStorage.setItem("theme", newMode);
+    } catch (error) {
+      // The selected theme still applies for this page session.
+    }
 
   }
 
 
-  const storedTheme =
-    localStorage.getItem("theme");
+  let storedTheme = null;
+
+  try {
+    storedTheme = localStorage.getItem("theme");
+  } catch (error) {
+    storedTheme = null;
+  }
 
 
   if (storedTheme) {
@@ -328,7 +334,10 @@ document.addEventListener("DOMContentLoaded", () => {
       null,
 
     confirmAction:
-      null
+      null,
+
+    activeStudioPage: "content",
+    analyticsRange: 28,
 
   };
 
@@ -1367,9 +1376,84 @@ document.addEventListener("DOMContentLoaded", () => {
     toast:
       document.getElementById(
         "toast"
-      )
+      ),
+
+    contentPage:
+  document.querySelector(".creator-studio-main .content-page"),
+
+analyticsPage:
+  document.getElementById("analytics-page"),
+
+analyticsRange:
+  document.getElementById("analytics-range"),
+
+analyticsChart:
+  document.getElementById("analytics-views-chart"),
+
+analyticsTopContent:
+  document.getElementById("analytics-top-content"),
 
   };
+
+
+  // ==========================================================
+  // CREATOR STUDIO LAYOUT NORMALIZATION
+  //
+  // The supplied HTML placed Analytics inside .content-page.
+  // Move it beside .content-page so the two views can toggle
+  // independently. Also repair the duplicate Content nav link.
+  // ==========================================================
+
+  const studioMain =
+    document.querySelector(".creator-studio-main");
+
+  if (
+    studioMain &&
+    elements.contentPage &&
+    elements.analyticsPage &&
+    elements.analyticsPage.parentElement !== studioMain
+  ) {
+    studioMain.appendChild(elements.analyticsPage);
+  }
+
+  const studioNavigation =
+    document.querySelector(".studio-navigation");
+
+  if (studioNavigation) {
+    const navItems = Array.from(
+      studioNavigation.querySelectorAll(".studio-nav-item")
+    );
+
+    const contentLink =
+      navItems.find(link =>
+        link.textContent.trim().toLowerCase().includes("content")
+      );
+
+    if (contentLink) {
+      contentLink.dataset.studioPage = "content";
+    }
+
+    // Remove the extra empty Content anchor from the supplied HTML.
+    navItems.forEach(link => {
+      if (
+        link !== contentLink &&
+        link.dataset.studioPage === "content" &&
+        !link.textContent.trim()
+      ) {
+        link.remove();
+      }
+    });
+
+    const analyticsLink =
+      navItems.find(link =>
+        link.textContent.trim().toLowerCase().includes("analytics")
+      );
+
+    if (analyticsLink) {
+      analyticsLink.dataset.studioPage = "analytics";
+    }
+  }
+
 
 
   // ==========================================================
@@ -1761,6 +1845,545 @@ document.addEventListener("DOMContentLoaded", () => {
         .join("");
 
   }
+
+
+  // ==========================================================
+  // CREATOR STUDIO PAGE NAVIGATION
+  // ==========================================================
+
+  function switchStudioPage(page) {
+
+    if (!["content", "analytics"].includes(page)) {
+      return;
+    }
+
+    state.activeStudioPage = page;
+
+    if (elements.contentPage) {
+      elements.contentPage.classList.toggle(
+        "hidden",
+        page !== "content"
+      );
+    }
+
+    if (elements.analyticsPage) {
+      elements.analyticsPage.classList.toggle(
+        "hidden",
+        page !== "analytics"
+      );
+    }
+
+    document
+      .querySelectorAll(".studio-navigation [data-studio-page]")
+      .forEach(link => {
+        const isActive =
+          link.dataset.studioPage === page;
+
+        link.classList.toggle("active", isActive);
+
+        if (isActive) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+
+    if (page === "analytics") {
+      renderAnalytics();
+    }
+
+    // Keep the page start visible after switching views.
+    if (studioMain) {
+      studioMain.scrollTop = 0;
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: "auto"
+    });
+  }
+
+
+  // ==========================================================
+  // ANALYTICS — DEMONSTRATION DATA
+  //
+  // Replace these simulated measurements with backend
+  // analytics events when the platform API is available.
+  // ==========================================================
+
+  function getAnalyticsDailyData(days) {
+
+    const dailyData = [];
+
+    for (let i = 0; i < days; i++) {
+
+      const trend = 95 + (i * 1.8);
+
+      const variation =
+        Math.sin(i * 0.65) * 28 +
+        Math.cos(i * 0.22) * 18;
+
+      const views = Math.max(
+        15,
+        Math.round(trend + variation)
+      );
+
+      const date = new Date();
+
+      date.setDate(
+        date.getDate() - (days - 1 - i)
+      );
+
+      dailyData.push({
+        date,
+        views
+      });
+    }
+
+    return dailyData;
+  }
+
+
+  // ==========================================================
+  // ANALYTICS — CONTENT COLLECTION
+  // Includes series episodes as individual content items.
+  // ==========================================================
+
+  function getAllAnalyticsContent() {
+
+    const items = [];
+
+    contentData.forEach(item => {
+
+      if (item.type === "series") {
+
+        (item.seasons || []).forEach(season => {
+
+          (season.episodes || []).forEach(episode => {
+
+            items.push({
+              ...episode,
+              type: "episode",
+              parentTitle: item.title
+            });
+
+          });
+
+        });
+
+      }
+
+      items.push(item);
+
+    });
+
+    return items;
+  }
+
+
+  // ==========================================================
+  // ANALYTICS — NUMBER FORMATTING
+  // ==========================================================
+
+  function formatAnalyticsNumber(value) {
+
+    return Number(value || 0).toLocaleString("en-GB");
+  }
+
+
+  // ==========================================================
+  // ANALYTICS — CHART
+  // ==========================================================
+
+  function renderAnalyticsChart(dailyData) {
+
+    if (!elements.analyticsChart) {
+      return;
+    }
+
+    const width = 900;
+    const height = 280;
+
+    const padding = {
+      top: 20,
+      right: 25,
+      bottom: 42,
+      left: 55
+    };
+
+    const chartWidth =
+      width - padding.left - padding.right;
+
+    const chartHeight =
+      height - padding.top - padding.bottom;
+
+    const maxViews = Math.max(
+      100,
+      ...dailyData.map(day => day.views)
+    );
+
+    const points = dailyData.map((day, index) => {
+
+      const x =
+        padding.left +
+        (
+          index /
+          Math.max(1, dailyData.length - 1)
+        ) *
+        chartWidth;
+
+      const y =
+        padding.top +
+        chartHeight -
+        (
+          day.views / maxViews
+        ) *
+        chartHeight;
+
+      return {
+        x,
+        y,
+        date: day.date,
+        views: day.views
+      };
+
+    });
+
+    const linePath = points
+      .map((point, index) =>
+        `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+      )
+      .join(" ");
+
+    const firstPoint = points[0];
+    const lastPoint = points[points.length - 1];
+
+    const areaPath = [
+      linePath,
+      `L ${lastPoint.x} ${padding.top + chartHeight}`,
+      `L ${firstPoint.x} ${padding.top + chartHeight}`,
+      "Z"
+    ].join(" ");
+
+    const gridLines = [];
+
+    for (let i = 0; i <= 4; i++) {
+
+      const y =
+        padding.top +
+        (chartHeight / 4) * i;
+
+      const value =
+        Math.round(
+          maxViews -
+          (maxViews / 4) * i
+        );
+
+      gridLines.push(`
+        <line
+          class="analytics-grid-line"
+          x1="${padding.left}"
+          y1="${y}"
+          x2="${width - padding.right}"
+          y2="${y}"
+        />
+
+        <text
+          class="analytics-chart-label"
+          x="${padding.left - 10}"
+          y="${y + 4}"
+          text-anchor="end"
+        >${formatAnalyticsNumber(value)}</text>
+      `);
+    }
+
+    const labelIndexes = [
+      0,
+      Math.floor((dailyData.length - 1) / 3),
+      Math.floor((dailyData.length - 1) * 2 / 3),
+      dailyData.length - 1
+    ];
+
+    const dateLabels = [...new Set(labelIndexes)]
+      .map(index => {
+
+        const point = points[index];
+
+        return `
+          <text
+            class="analytics-chart-label"
+            x="${point.x}"
+            y="${height - 10}"
+            text-anchor="middle"
+          >${point.date.toLocaleDateString(
+            "en-GB",
+            {
+              day: "2-digit",
+              month: "short"
+            }
+          )}</text>
+        `;
+
+      })
+      .join("");
+
+    const markers = points
+      .filter((point, index) =>
+        index === 0 ||
+        index === points.length - 1 ||
+        index % Math.max(
+          1,
+          Math.floor(points.length / 7)
+        ) === 0
+      )
+      .map(point => `
+        <circle
+          class="analytics-chart-point"
+          cx="${point.x}"
+          cy="${point.y}"
+          r="4"
+        />
+      `)
+      .join("");
+
+    elements.analyticsChart.innerHTML = `
+      ${gridLines.join("")}
+
+      <path
+        class="analytics-chart-area"
+        d="${areaPath}"
+      />
+
+      <path
+        class="analytics-chart-line"
+        d="${linePath}"
+      />
+
+      ${markers}
+      ${dateLabels}
+    `;
+  }
+
+
+  // ==========================================================
+  // ANALYTICS — TOP CONTENT
+  // ==========================================================
+
+  function renderAnalyticsTopContent() {
+
+    if (!elements.analyticsTopContent) {
+      return;
+    }
+
+    const topItems = getAllAnalyticsContent()
+      .filter(item => item.status === "published")
+      .sort((a, b) =>
+        (b.views || 0) - (a.views || 0)
+      )
+      .slice(0, 5);
+
+    if (!topItems.length) {
+
+      elements.analyticsTopContent.innerHTML = `
+        <tr>
+          <td colspan="4">
+            No published content available.
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    elements.analyticsTopContent.innerHTML =
+      topItems.map(item => {
+
+        const type =
+          item.type === "one-time"
+            ? "One-time video"
+            : item.type === "shorts"
+              ? "Short"
+              : item.type === "episode"
+                ? `Episode · ${escapeHTML(item.parentTitle || "")}`
+                : "Series";
+
+        return `
+          <tr>
+            <td>
+              <span class="analytics-content-name">
+                ${escapeHTML(item.title)}
+              </span>
+            </td>
+
+            <td>
+              <span class="analytics-content-type">
+                ${type}
+              </span>
+            </td>
+
+            <td>
+              <span class="analytics-status">
+                Published
+              </span>
+            </td>
+
+            <td>
+              <strong>
+                ${formatAnalyticsNumber(item.views)}
+              </strong>
+            </td>
+          </tr>
+        `;
+
+      }).join("");
+  }
+
+
+  // ==========================================================
+  // ANALYTICS — COMPLETE RENDER
+  // ==========================================================
+
+  function renderAnalytics() {
+
+    const days =
+      Number(state.analyticsRange) || 28;
+
+    const dailyData =
+      getAnalyticsDailyData(days);
+
+    const totalViews =
+      dailyData.reduce(
+        (total, day) => total + day.views,
+        0
+      );
+
+    // Demonstration calculations only.
+    const watchHours =
+      Math.round(totalViews * 0.045);
+
+    const subscribers =
+      Math.round(totalViews * 0.008);
+
+    const likes =
+      Math.round(totalViews * 0.035);
+
+    const comments =
+      Math.round(totalViews * 0.004);
+
+    const shares =
+      Math.round(totalViews * 0.002);
+
+    const engagement =
+      totalViews
+        ? (
+            (likes + comments + shares) /
+            totalViews
+          ) * 100
+        : 0;
+
+    const newViewers =
+      Math.round(totalViews * 0.62);
+
+    const returningViewers =
+      totalViews - newViewers;
+
+    setText(
+      document.getElementById("analytics-total-views"),
+      formatAnalyticsNumber(totalViews)
+    );
+
+    setText(
+      document.getElementById("analytics-watch-time"),
+      `${formatAnalyticsNumber(watchHours)} hrs`
+    );
+
+    setText(
+      document.getElementById("analytics-subscribers"),
+      `+${formatAnalyticsNumber(subscribers)}`
+    );
+
+    setText(
+      document.getElementById("analytics-engagement"),
+      `${engagement.toFixed(1)}%`
+    );
+
+    setText(
+      document.getElementById("analytics-audience-subscribers"),
+      `+${formatAnalyticsNumber(subscribers)}`
+    );
+
+    setText(
+      document.getElementById("analytics-returning-viewers"),
+      formatAnalyticsNumber(returningViewers)
+    );
+
+    setText(
+      document.getElementById("analytics-new-viewers"),
+      formatAnalyticsNumber(newViewers)
+    );
+
+    setText(
+      document.getElementById("analytics-likes"),
+      formatAnalyticsNumber(likes)
+    );
+
+    setText(
+      document.getElementById("analytics-comments"),
+      formatAnalyticsNumber(comments)
+    );
+
+    setText(
+      document.getElementById("analytics-shares"),
+      formatAnalyticsNumber(shares)
+    );
+
+    renderAnalyticsChart(dailyData);
+
+    renderAnalyticsTopContent();
+  }
+
+
+  // ==========================================================
+  // ANALYTICS — DATE RANGE CONTROL
+  // ==========================================================
+
+  if (elements.analyticsRange) {
+
+    elements.analyticsRange.addEventListener(
+      "change",
+      event => {
+
+        state.analyticsRange =
+          Number(event.target.value);
+
+        renderAnalytics();
+
+      }
+    );
+
+  }
+
+
+  // ==========================================================
+  // SIDEBAR NAVIGATION EVENTS
+  // ==========================================================
+
+  if (studioNavigation) {
+    studioNavigation.addEventListener("click", event => {
+      const link = event.target.closest("[data-studio-page]");
+
+      if (!link || !studioNavigation.contains(link)) {
+        return;
+      }
+
+      event.preventDefault();
+
+      switchStudioPage(link.dataset.studioPage);
+    });
+  }
+
+  // Establish a consistent initial state.
+  switchStudioPage(state.activeStudioPage);
 
 
   // ==========================================================

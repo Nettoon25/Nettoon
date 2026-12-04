@@ -979,6 +979,21 @@
     </a>
 
 
+    <a
+  href="#"
+  class="studio-nav-item active"
+  data-studio-page="content"
+>
+
+    <a
+  href="#"
+  class="studio-nav-item"
+  data-studio-page="analytics"
+>
+  <span class="studio-nav-icon">▥</span>
+  <span>Analytics</span>
+</a>
+
     <!-- SETTINGS -->
     <a
       href="#"
@@ -1019,6 +1034,171 @@
           </p>
 
         </div>
+
+
+<!-- =========================================================
+     CREATOR STUDIO — ANALYTICS
+========================================================== -->
+
+<section class="analytics-page hidden" id="analytics-page">
+
+  <header class="analytics-header">
+    <div>
+      <span class="analytics-eyebrow">CREATOR PERFORMANCE</span>
+      <h1>Analytics</h1>
+      <p>Understand how your audience discovers and engages with your content.</p>
+    </div>
+
+    <div class="analytics-controls">
+      <label for="analytics-range">Reporting period</label>
+      <select id="analytics-range">
+        <option value="7">Last 7 days</option>
+        <option value="28" selected>Last 28 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="analytics-demo-notice">
+    <span class="analytics-notice-icon">i</span>
+    <span>Preview analytics — figures are demonstration data and are not live audience measurements.</span>
+  </div>
+
+  <!-- OVERVIEW METRICS -->
+  <section class="analytics-metrics">
+
+    <article class="analytics-metric-card">
+      <span class="metric-label">Total views</span>
+      <strong id="analytics-total-views">—</strong>
+      <span class="metric-footnote">Views across your content</span>
+    </article>
+
+    <article class="analytics-metric-card">
+      <span class="metric-label">Watch time</span>
+      <strong id="analytics-watch-time">—</strong>
+      <span class="metric-footnote">Hours watched</span>
+    </article>
+
+    <article class="analytics-metric-card">
+      <span class="metric-label">Subscribers gained</span>
+      <strong id="analytics-subscribers">—</strong>
+      <span class="metric-footnote">New subscribers</span>
+    </article>
+
+    <article class="analytics-metric-card">
+      <span class="metric-label">Engagement</span>
+      <strong id="analytics-engagement">—</strong>
+      <span class="metric-footnote">Likes, comments and shares</span>
+    </article>
+
+  </section>
+
+  <!-- PERFORMANCE CHART -->
+  <section class="analytics-panel">
+
+    <div class="analytics-panel-header">
+      <div>
+        <h2>Views over time</h2>
+        <p>Daily views during the selected reporting period</p>
+      </div>
+      <span class="analytics-chart-legend">
+        <i></i> Views
+      </span>
+    </div>
+
+    <div class="analytics-chart-wrap">
+      <svg
+        id="analytics-views-chart"
+        class="analytics-chart"
+        viewBox="0 0 900 280"
+        role="img"
+        aria-label="Daily views chart"
+      ></svg>
+    </div>
+
+  </section>
+
+  <!-- CONTENT PERFORMANCE -->
+  <section class="analytics-panel">
+
+    <div class="analytics-panel-header">
+      <div>
+        <h2>Top-performing content</h2>
+        <p>Content ranked by total views</p>
+      </div>
+    </div>
+
+    <div class="analytics-table-wrap">
+      <table class="analytics-table">
+        <thead>
+          <tr>
+            <th>CONTENT</th>
+            <th>TYPE</th>
+            <th>STATUS</th>
+            <th>VIEWS</th>
+          </tr>
+        </thead>
+        <tbody id="analytics-top-content"></tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- AUDIENCE & ENGAGEMENT -->
+  <section class="analytics-bottom-grid">
+
+    <article class="analytics-panel">
+      <div class="analytics-panel-header">
+        <div>
+          <h2>Audience overview</h2>
+          <p>Subscriber activity during this period</p>
+        </div>
+      </div>
+
+      <div class="analytics-audience-stat">
+        <span>New subscribers</span>
+        <strong id="analytics-audience-subscribers">—</strong>
+      </div>
+
+      <div class="analytics-audience-stat">
+        <span>Returning viewers</span>
+        <strong id="analytics-returning-viewers">—</strong>
+      </div>
+
+      <div class="analytics-audience-stat">
+        <span>New viewers</span>
+        <strong id="analytics-new-viewers">—</strong>
+      </div>
+    </article>
+
+    <article class="analytics-panel">
+      <div class="analytics-panel-header">
+        <div>
+          <h2>Engagement breakdown</h2>
+          <p>How viewers interact with your content</p>
+        </div>
+      </div>
+
+      <div class="analytics-engagement-list">
+        <div>
+          <span>Likes</span>
+          <strong id="analytics-likes">—</strong>
+        </div>
+        <div>
+          <span>Comments</span>
+          <strong id="analytics-comments">—</strong>
+        </div>
+        <div>
+          <span>Shares</span>
+          <strong id="analytics-shares">—</strong>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+</section>
+
 
       </section>
 
