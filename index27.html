@@ -939,73 +939,47 @@
 
   <!-- =========================================================
        CREATOR STUDIO SIDEBAR
-  ========================================================== --><aside class="creator-studio-sidebar">
+  ========================================================== -->
 
-  <!-- CREATOR STUDIO -->
-  <div class="studio-sidebar-header">
-    <h2>Creator Studio</h2>
-  </div>
+  <aside class="creator-studio-sidebar">
 
-
-  <!-- CREATOR PROFILE -->
-  <div class="studio-profile">
-
-    <div class="studio-profile-image">
-      <img
-        src="14.png"
-        alt="Creator profile"
-      >
+    <div class="studio-sidebar-header">
+      <h2>Creator Studio</h2>
     </div>
 
-    <div class="studio-profile-info">
-      <strong>Guest</strong>
+    <div class="studio-profile">
+      <div class="studio-profile-image">
+        <img src="14.png" alt="Creator profile">
+      </div>
+
+      <div class="studio-profile-info">
+        <strong>Guest</strong>
+      </div>
+
+      <span class="studio-profile-arrow">›</span>
     </div>
 
-    <span class="studio-profile-arrow">›</span>
+    <nav class="studio-navigation">
 
-  </div>
+      <a href="#" class="studio-nav-item active" data-studio-page="content">
+        <span class="studio-nav-icon">▣</span>
+        <span>Content</span>
+      </a>
 
+      <a href="#" class="studio-nav-item" data-studio-page="analytics">
+        <span class="studio-nav-icon">▥</span>
+        <span>Analytics</span>
+      </a>
 
-  <!-- SIDEBAR NAVIGATION -->
-  <nav class="studio-navigation">
+      <a href="#" class="studio-nav-item" data-studio-page="settings">
+        <span class="studio-nav-icon">⚙</span>
+        <span>Settings</span>
+      </a>
 
-    <!-- CONTENT — ACTIVE -->
-    <a
-      href="#"
-      class="studio-nav-item active"
-    >
-      <span class="studio-nav-icon">▣</span>
-      <span>Content</span>
-    </a>
+    </nav>
 
+  </aside>
 
-    <a
-  href="#"
-  class="studio-nav-item active"
-  data-studio-page="content"
->
-
-    <a
-  href="#"
-  class="studio-nav-item"
-  data-studio-page="analytics"
->
-  <span class="studio-nav-icon">▥</span>
-  <span>Analytics</span>
-</a>
-
-    <!-- SETTINGS -->
-    <a
-      href="#"
-      class="studio-nav-item"
-    >
-      <span class="studio-nav-icon">⚙</span>
-      <span>Settings</span>
-    </a>
-
-  </nav>
-
-</aside>
 
   <!-- =========================================================
        CREATOR STUDIO MAIN AREA
@@ -1013,545 +987,611 @@
 
   <main class="creator-studio-main">
 
+    <!-- =====================================================
+         CONTENT MANAGEMENT PAGE
+    ====================================================== -->
+
     <div class="content-page">
 
-      <!-- =====================================================
-           EVERYTHING YOU ALREADY HAVE STARTS HERE
-      ====================================================== -->
-
-      <!-- PAGE HEADER -->
-
       <section class="page-header">
-
         <div>
-
           <h1>Content Management</h1>
-
           <p>
             Manage every video you have uploaded. Publish immediately,
             change release times, cancel a schedule without losing the
             uploaded content, and delete unwanted videos.
           </p>
-
         </div>
+      </section>
 
 
-<!-- =========================================================
-     CREATOR STUDIO — ANALYTICS
-========================================================== -->
+      <!-- CONTENT TYPES -->
 
-<section class="analytics-page hidden" id="analytics-page">
+      <section class="content-type-grid">
 
-  <header class="analytics-header">
-    <div>
-      <span class="analytics-eyebrow">CREATOR PERFORMANCE</span>
-      <h1>Analytics</h1>
-      <p>Understand how your audience discovers and engages with your content.</p>
-    </div>
+        <button class="content-type-card active"
+          type="button" data-content-type="one-time">
 
-    <div class="analytics-controls">
-      <label for="analytics-range">Reporting period</label>
-      <select id="analytics-range">
-        <option value="7">Last 7 days</option>
-        <option value="28" selected>Last 28 days</option>
-        <option value="90">Last 90 days</option>
-      </select>
-    </div>
-  </header>
+          <div class="content-type-icon">▶</div>
 
-  <div class="analytics-demo-notice">
-    <span class="analytics-notice-icon">i</span>
-    <span>Preview analytics — figures are demonstration data and are not live audience measurements.</span>
-  </div>
+          <div class="content-type-info">
+            <strong>One-time Videos</strong>
+            <span id="one-time-count">0</span>
+            <small>Standalone releases</small>
+          </div>
 
-  <!-- OVERVIEW METRICS -->
-  <section class="analytics-metrics">
+        </button>
 
-    <article class="analytics-metric-card">
-      <span class="metric-label">Total views</span>
-      <strong id="analytics-total-views">—</strong>
-      <span class="metric-footnote">Views across your content</span>
-    </article>
 
-    <article class="analytics-metric-card">
-      <span class="metric-label">Watch time</span>
-      <strong id="analytics-watch-time">—</strong>
-      <span class="metric-footnote">Hours watched</span>
-    </article>
+        <button class="content-type-card"
+          type="button" data-content-type="series">
 
-    <article class="analytics-metric-card">
-      <span class="metric-label">Subscribers gained</span>
-      <strong id="analytics-subscribers">—</strong>
-      <span class="metric-footnote">New subscribers</span>
-    </article>
+          <div class="content-type-icon">▤</div>
 
-    <article class="analytics-metric-card">
-      <span class="metric-label">Engagement</span>
-      <strong id="analytics-engagement">—</strong>
-      <span class="metric-footnote">Likes, comments and shares</span>
-    </article>
+          <div class="content-type-info">
+            <strong>Series</strong>
+            <span id="series-count">0</span>
+            <small>Episodes & recurring releases</small>
+          </div>
 
-  </section>
+        </button>
 
-  <!-- PERFORMANCE CHART -->
-  <section class="analytics-panel">
 
-    <div class="analytics-panel-header">
-      <div>
-        <h2>Views over time</h2>
-        <p>Daily views during the selected reporting period</p>
-      </div>
-      <span class="analytics-chart-legend">
-        <i></i> Views
-      </span>
-    </div>
+        <button class="content-type-card"
+          type="button" data-content-type="shorts">
 
-    <div class="analytics-chart-wrap">
-      <svg
-        id="analytics-views-chart"
-        class="analytics-chart"
-        viewBox="0 0 900 280"
-        role="img"
-        aria-label="Daily views chart"
-      ></svg>
-    </div>
+          <div class="content-type-icon">◉</div>
 
-  </section>
+          <div class="content-type-info">
+            <strong>Shorts</strong>
+            <span id="shorts-count">0</span>
+            <small>Short-form animation</small>
+          </div>
 
-  <!-- CONTENT PERFORMANCE -->
-  <section class="analytics-panel">
-
-    <div class="analytics-panel-header">
-      <div>
-        <h2>Top-performing content</h2>
-        <p>Content ranked by total views</p>
-      </div>
-    </div>
-
-    <div class="analytics-table-wrap">
-      <table class="analytics-table">
-        <thead>
-          <tr>
-            <th>CONTENT</th>
-            <th>TYPE</th>
-            <th>STATUS</th>
-            <th>VIEWS</th>
-          </tr>
-        </thead>
-        <tbody id="analytics-top-content"></tbody>
-      </table>
-    </div>
-
-  </section>
-
-  <!-- AUDIENCE & ENGAGEMENT -->
-  <section class="analytics-bottom-grid">
-
-    <article class="analytics-panel">
-      <div class="analytics-panel-header">
-        <div>
-          <h2>Audience overview</h2>
-          <p>Subscriber activity during this period</p>
-        </div>
-      </div>
-
-      <div class="analytics-audience-stat">
-        <span>New subscribers</span>
-        <strong id="analytics-audience-subscribers">—</strong>
-      </div>
-
-      <div class="analytics-audience-stat">
-        <span>Returning viewers</span>
-        <strong id="analytics-returning-viewers">—</strong>
-      </div>
-
-      <div class="analytics-audience-stat">
-        <span>New viewers</span>
-        <strong id="analytics-new-viewers">—</strong>
-      </div>
-    </article>
-
-    <article class="analytics-panel">
-      <div class="analytics-panel-header">
-        <div>
-          <h2>Engagement breakdown</h2>
-          <p>How viewers interact with your content</p>
-        </div>
-      </div>
-
-      <div class="analytics-engagement-list">
-        <div>
-          <span>Likes</span>
-          <strong id="analytics-likes">—</strong>
-        </div>
-        <div>
-          <span>Comments</span>
-          <strong id="analytics-comments">—</strong>
-        </div>
-        <div>
-          <span>Shares</span>
-          <strong id="analytics-shares">—</strong>
-        </div>
-      </div>
-    </article>
-
-  </section>
-
-</section>
-
+        </button>
 
       </section>
 
 
+      <!-- CONTENT SUMMARY -->
 
-    <section class="content-type-grid">
+      <section class="summary-grid">
 
-      <button
-        class="content-type-card active"
-        type="button"
-        data-content-type="one-time"
-      >
-
-        <div class="content-type-icon">
-          ▶
+        <div class="summary-card">
+          <span>Published</span>
+          <strong id="summary-published">0</strong>
         </div>
 
-        <div class="content-type-info">
+        <div class="summary-card">
+          <span>Drafts</span>
+          <strong id="summary-drafts">0</strong>
+        </div>
 
-          <strong>
-            One-time Videos
-          </strong>
+        <div class="summary-card">
+          <span>Processing</span>
+          <strong id="summary-processing">0</strong>
+        </div>
 
-          <span
-            id="one-time-count"
-          >
-            0
+        <div class="summary-card">
+          <span>Failed</span>
+          <strong id="summary-failed">0</strong>
+        </div>
+
+      </section>
+
+
+      <!-- CONTENT MANAGEMENT PANEL -->
+
+      <section class="management-panel">
+
+        <div class="status-navigation" id="status-navigation">
+          <!-- Generated dynamically by JavaScript -->
+        </div>
+
+
+        <div class="management-toolbar">
+
+          <div class="search-wrapper">
+            <span class="search-icon">⌕</span>
+
+            <input
+              type="search"
+              id="content-search"
+              placeholder="Search content..."
+            >
+          </div>
+
+          <select id="sort-content" class="sort-select">
+            <option value="soonest">Soonest first</option>
+            <option value="latest">Latest first</option>
+            <option value="title">Title A-Z</option>
+            <option value="views">Most views</option>
+          </select>
+
+        </div>
+
+
+        <div class="content-table-wrapper">
+
+          <table class="content-table">
+
+            <thead>
+              <tr>
+                <th>CONTENT</th>
+                <th>RELEASE</th>
+                <th>STATUS</th>
+                <th>VIEWS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+
+            <tbody id="content-table-body"></tbody>
+
+          </table>
+
+        </div>
+
+
+        <div class="empty-state hidden" id="empty-state">
+
+          <div class="empty-icon">◌</div>
+
+          <h3>No content found</h3>
+
+          <p>
+            Try another search or select a different content status.
+          </p>
+
+        </div>
+
+
+        <div class="pagination-area">
+
+          <span id="pagination-info">
+            Showing 0 of 0 items
           </span>
 
-          <small>
-            Standalone releases
-          </small>
+          <div class="pagination-buttons">
+
+            <button
+              type="button"
+              id="previous-page"
+              class="pagination-button"
+            >‹</button>
+
+            <div id="page-numbers" class="page-numbers"></div>
+
+            <button
+              type="button"
+              id="next-page"
+              class="pagination-button"
+            >›</button>
+
+          </div>
 
         </div>
 
-      </button>
-
-
-      <button
-        class="content-type-card"
-        type="button"
-        data-content-type="series"
-      >
-
-        <div class="content-type-icon">
-          ▤
-        </div>
-
-        <div class="content-type-info">
-
-          <strong>
-            Series
-          </strong>
-
-          <span
-            id="series-count"
-          >
-            0
-          </span>
-
-          <small>
-            Episodes & recurring releases
-          </small>
-
-        </div>
-
-      </button>
-
-
-      <button
-        class="content-type-card"
-        type="button"
-        data-content-type="shorts"
-      >
-
-        <div class="content-type-icon">
-          ◉
-        </div>
-
-        <div class="content-type-info">
-
-          <strong>
-            Shorts
-          </strong>
-
-          <span
-            id="shorts-count"
-          >
-            0
-          </span>
-
-          <small>
-            Short-form animation
-          </small>
-
-        </div>
-
-      </button>
-
-    </section>
-
-
-    <!-- =========================================================
-         SUMMARY
-    ========================================================== -->
-
-    <section class="summary-grid">
-
-      <div class="summary-card">
-
-        <span>
-          Published
-        </span>
-
-        <strong id="summary-published">
-          0
-        </strong>
-
-      </div>
-
-
-      <div class="summary-card">
-
-        <span>
-          Drafts
-        </span>
-
-        <strong id="summary-drafts">
-          0
-        </strong>
-
-      </div>
-
-
-      <div class="summary-card">
-
-        <span>
-          Processing
-        </span>
-
-        <strong id="summary-processing">
-          0
-        </strong>
-
-      </div>
-
-
-      <div class="summary-card">
-
-        <span>
-          Failed
-        </span>
-
-        <strong id="summary-failed">
-          0
-        </strong>
-
-      </div>
-
-    </section>
-
-
-    <!-- =========================================================
-         CONTENT MANAGEMENT PANEL
-    ========================================================== -->
-
-    <section class="management-panel">
-
-
-      <!-- =======================================================
-           STATUS NAVIGATION
-      ======================================================== -->
-
-      <div
-        class="status-navigation"
-        id="status-navigation"
-      >
-
-        <!-- JS creates these dynamically -->
-
-      </div>
-
-
-      <!-- =======================================================
-           TOOLBAR
-      ======================================================== -->
-
-      <div class="management-toolbar">
-
-        <div class="search-wrapper">
-
-          <span class="search-icon">
-            ⌕
-          </span>
-
-          <input
-            type="search"
-            id="content-search"
-            placeholder="Search content..."
-          >
-
-        </div>
-
-
-        <select
-          id="sort-content"
-          class="sort-select"
-        >
-
-          <option value="soonest">
-            Soonest first
-          </option>
-
-          <option value="latest">
-            Latest first
-          </option>
-
-          <option value="title">
-            Title A-Z
-          </option>
-
-          <option value="views">
-            Most views
-          </option>
-
-        </select>
-
-      </div>
-
-
-      <!-- =======================================================
-           TABLE
-      ======================================================== -->
-
-      <div class="content-table-wrapper">
-
-        <table class="content-table">
-
-          <thead>
-
-            <tr>
-
-              <th>
-                CONTENT
-              </th>
-
-              <th>
-                RELEASE
-              </th>
-
-              <th>
-                STATUS
-              </th>
-
-              <th>
-                VIEWS
-              </th>
-
-              <th>
-                ACTIONS
-              </th>
-
-            </tr>
-
-          </thead>
-
-          <tbody
-            id="content-table-body"
-          >
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-
-      <!-- =======================================================
-           EMPTY STATE
-      ======================================================== -->
-
-      <div
-        class="empty-state hidden"
-        id="empty-state"
-      >
-
-        <div class="empty-icon">
-          ◌
-        </div>
-
-        <h3>
-          No content found
-        </h3>
-
-        <p>
-          Try another search or select a different content status.
-        </p>
-
-      </div>
-
-
-      <!-- =======================================================
-           PAGINATION
-      ======================================================== -->
-<div class="pagination-area">
-
-  <span id="pagination-info">
-    Showing 0 of 0 items
-  </span>
-
-  <div class="pagination-buttons">
-
-    <button
-      type="button"
-      id="previous-page"
-      class="pagination-button"
-    >
-      ‹
-    </button>
-
-    <div
-      id="page-numbers"
-      class="page-numbers"
-    ></div>
-
-    <button
-      type="button"
-      id="next-page"
-      class="pagination-button"
-    >
-      ›
-    </button>
-
-  </div>
-
-</div>
-    </section>
+      </section>
 
     </div>
+    <!-- END CONTENT MANAGEMENT PAGE -->
+
+
+    <!-- =========================================================
+         NETTOON CREATOR ANALYTICS
+         This is a separate page, not nested inside content-page.
+    ========================================================== -->
+
+    <section class="analytics-page hidden" id="analytics-page">
+
+      <header class="analytics-header">
+
+        <div>
+          <span class="analytics-eyebrow">CREATOR PERFORMANCE</span>
+          <h1>Analytics</h1>
+          <p>
+            Understand how audiences discover, watch and engage
+            with your animation content.
+          </p>
+        </div>
+
+        <div class="analytics-controls">
+
+          <label for="analytics-range">Reporting period</label>
+
+          <select id="analytics-range">
+            <option value="7">Last 7 days</option>
+            <option value="28" selected>Last 28 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+
+          <button
+            type="button"
+            class="button button-secondary"
+            id="analytics-export"
+          >
+            Export report
+          </button>
+
+        </div>
+
+      </header>
+
+
+      <!-- DEMONSTRATION DATA NOTICE -->
+
+      <div class="analytics-demo-notice">
+        <span class="analytics-notice-icon">i</span>
+        <span>
+          Preview analytics. Some figures are illustrative estimates
+          and are not live audience measurements.
+        </span>
+      </div>
+
+
+      <!-- =====================================================
+           PERFORMANCE OVERVIEW
+      ====================================================== -->
+
+      <section class="analytics-metrics">
+
+        <article class="analytics-metric-card">
+          <span class="metric-label">Total views</span>
+          <strong id="analytics-total-views">—</strong>
+          <span class="metric-footnote">Views across your content</span>
+        </article>
+
+        <article class="analytics-metric-card">
+          <span class="metric-label">Watch time</span>
+          <strong id="analytics-watch-time">—</strong>
+          <span class="metric-footnote">Estimated hours watched</span>
+        </article>
+
+        <article class="analytics-metric-card">
+          <span class="metric-label">Subscribers gained</span>
+          <strong id="analytics-subscribers">—</strong>
+          <span class="metric-footnote">Estimated new subscribers</span>
+        </article>
+
+        <article class="analytics-metric-card">
+          <span class="metric-label">Engagement rate</span>
+          <strong id="analytics-engagement">—</strong>
+          <span class="metric-footnote">Viewer interaction rate</span>
+        </article>
+
+      </section>
+
+
+      <!-- ADDITIONAL PERFORMANCE INDICATORS -->
+
+      <section class="analytics-secondary-metrics">
+
+        <article class="analytics-metric-card">
+          <span class="metric-label">Impressions</span>
+          <strong id="analytics-impressions">—</strong>
+          <span class="metric-footnote">Estimated content impressions</span>
+        </article>
+
+        <article class="analytics-metric-card">
+          <span class="metric-label">Click-through rate</span>
+          <strong id="analytics-ctr">—</strong>
+          <span class="metric-footnote">Impressions converted to views</span>
+        </article>
+
+        <article class="analytics-metric-card">
+          <span class="metric-label">Average view duration</span>
+          <strong id="analytics-average-duration">—</strong>
+          <span class="metric-footnote">Average viewing time</span>
+        </article>
+
+        <article class="analytics-metric-card">
+          <span class="metric-label">Published content</span>
+          <strong id="analytics-total-content">—</strong>
+          <span class="metric-footnote">Published videos and episodes</span>
+        </article>
+
+      </section>
+
+
+      <!-- =====================================================
+           VIEWS OVER TIME
+      ====================================================== -->
+
+      <section class="analytics-panel">
+
+        <div class="analytics-panel-header">
+
+          <div>
+            <h2>Views over time</h2>
+            <p id="analytics-period-label">
+              Daily views during the selected reporting period
+            </p>
+          </div>
+
+          <span class="analytics-chart-legend">
+            <i></i> Views
+          </span>
+
+        </div>
+
+        <div class="analytics-chart-wrap">
+
+          <svg
+            id="analytics-views-chart"
+            class="analytics-chart"
+            viewBox="0 0 900 280"
+            role="img"
+            aria-label="Daily views chart"
+          ></svg>
+
+        </div>
+
+      </section>
+
+
+      <!-- =====================================================
+           DISCOVERY FUNNEL
+      ====================================================== -->
+
+      <section class="analytics-panel">
+
+        <div class="analytics-panel-header">
+          <div>
+            <h2>Content discovery funnel</h2>
+            <p>How audiences move from discovery to viewing</p>
+          </div>
+        </div>
+
+        <div class="analytics-funnel">
+
+          <div class="analytics-funnel-step">
+            <span>Impressions</span>
+            <strong id="analytics-impressions-funnel">—</strong>
+          </div>
+
+          <div class="analytics-funnel-step">
+            <span>Click-through rate</span>
+            <strong id="analytics-ctr-funnel">—</strong>
+          </div>
+
+          <div class="analytics-funnel-step">
+            <span>Views generated</span>
+            <strong id="analytics-total-views-funnel">—</strong>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- =====================================================
+           TOP-PERFORMING CONTENT
+      ====================================================== -->
+
+      <section class="analytics-panel">
+
+        <div class="analytics-panel-header">
+          <div>
+            <h2>Top-performing content</h2>
+            <p>Content ranked by views during the reporting period</p>
+          </div>
+        </div>
+
+        <div class="analytics-table-wrap">
+
+          <table class="analytics-table">
+
+            <thead>
+              <tr>
+                <th>CONTENT</th>
+                <th>TYPE</th>
+                <th>STATUS</th>
+                <th>VIEWS</th>
+                <th>WATCH TIME</th>
+              </tr>
+            </thead>
+
+            <tbody id="analytics-top-content"></tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+
+      <!-- =====================================================
+           AUDIENCE OVERVIEW
+      ====================================================== -->
+
+      <section class="analytics-bottom-grid">
+
+        <article class="analytics-panel">
+
+          <div class="analytics-panel-header">
+            <div>
+              <h2>Audience overview</h2>
+              <p>Viewer activity during this period</p>
+            </div>
+          </div>
+
+          <div class="analytics-audience-stat">
+            <span>New subscribers</span>
+            <strong id="analytics-audience-subscribers">—</strong>
+          </div>
+
+          <div class="analytics-audience-stat">
+            <span>Returning viewers</span>
+            <strong id="analytics-returning-viewers">—</strong>
+          </div>
+
+          <div class="analytics-audience-stat">
+            <span>New viewers</span>
+            <strong id="analytics-new-viewers">—</strong>
+          </div>
+
+        </article>
+
+
+        <!-- ENGAGEMENT BREAKDOWN -->
+
+        <article class="analytics-panel">
+
+          <div class="analytics-panel-header">
+            <div>
+              <h2>Engagement breakdown</h2>
+              <p>How viewers interact with your content</p>
+            </div>
+          </div>
+
+          <div class="analytics-engagement-list">
+
+            <div>
+              <span>Likes</span>
+              <strong id="analytics-likes">—</strong>
+            </div>
+
+            <div>
+              <span>Comments</span>
+              <strong id="analytics-comments">—</strong>
+            </div>
+
+            <div>
+              <span>Shares</span>
+              <strong id="analytics-shares">—</strong>
+            </div>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- =====================================================
+           TRAFFIC SOURCES
+      ====================================================== -->
+
+      <section class="analytics-panel">
+
+        <div class="analytics-panel-header">
+          <div>
+            <h2>Traffic sources</h2>
+            <p>Where viewers discover your animations</p>
+          </div>
+        </div>
+
+        <div id="analytics-traffic-sources" class="analytics-breakdown-list"></div>
+
+      </section>
+
+
+      <!-- =====================================================
+           AUDIENCE RETENTION
+      ====================================================== -->
+
+      <section class="analytics-panel">
+
+        <div class="analytics-panel-header">
+          <div>
+            <h2>Audience retention</h2>
+            <p>Estimated viewer retention at selected playback points</p>
+          </div>
+
+          <strong id="analytics-retention-average">—</strong>
+
+        </div>
+
+        <div class="analytics-retention-grid">
+
+          <div class="analytics-retention-item">
+            <span>30 seconds</span>
+            <strong id="analytics-retention-30">—</strong>
+          </div>
+
+          <div class="analytics-retention-item">
+            <span>60 seconds</span>
+            <strong id="analytics-retention-60">—</strong>
+          </div>
+
+          <div class="analytics-retention-item">
+            <span>90 seconds</span>
+            <strong id="analytics-retention-90">—</strong>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- =====================================================
+           AUDIENCE GEOGRAPHY AND DEVICES
+      ====================================================== -->
+
+      <section class="analytics-bottom-grid">
+
+        <article class="analytics-panel">
+
+          <div class="analytics-panel-header">
+            <div>
+              <h2>Audience geography</h2>
+              <p>Where your viewers are located</p>
+            </div>
+          </div>
+
+          <div id="analytics-geography" class="analytics-breakdown-list"></div>
+
+        </article>
+
+
+        <article class="analytics-panel">
+
+          <div class="analytics-panel-header">
+            <div>
+              <h2>Devices</h2>
+              <p>Devices used to watch your content</p>
+            </div>
+          </div>
+
+          <div id="analytics-device-breakdown" class="analytics-breakdown-list"></div>
+
+        </article>
+
+      </section>
+
+
+      <!-- =====================================================
+           PERFORMANCE BY CONTENT FORMAT
+      ====================================================== -->
+
+      <section class="analytics-panel">
+
+        <div class="analytics-panel-header">
+          <div>
+            <h2>Performance by content format</h2>
+            <p>Compare the performance of your animation formats</p>
+          </div>
+        </div>
+
+        <div id="analytics-content-types" class="analytics-breakdown-list"></div>
+
+      </section>
+
+
+      <!-- ANALYTICS DATA NOTE -->
+
+      <p class="analytics-reporting-note" id="analytics-reporting-note">
+        Demonstration estimates only. Live analytics require verified
+        platform event tracking and backend aggregation.
+      </p>
+
+    </section>
+    <!-- END ANALYTICS PAGE -->
+
 
   </main>
 
 </div>
-
-
-<!-- ===========================================================
-     VIEW MODAL
-============================================================ -->
-
-
-  <!-- ===========================================================
-       VIEW MODAL
-  ============================================================ -->
 
   <div
     class="modal-backdrop hidden"

@@ -1905,443 +1905,203 @@ analyticsTopContent:
 
 
   // ==========================================================
-  // ANALYTICS — DEMONSTRATION DATA
-  //
-  // Replace these simulated measurements with backend
-  // analytics events when the platform API is available.
+  // NETTOON CREATOR ANALYTICS — MVP PRESENTATION LAYER
+  // All derived audience metrics below are illustrative estimates.
+  // Replace the adapter with aggregated backend analytics events.
   // ==========================================================
 
-  function getAnalyticsDailyData(days) {
-
-    const dailyData = [];
-
-    for (let i = 0; i < days; i++) {
-
-      const trend = 95 + (i * 1.8);
-
-      const variation =
-        Math.sin(i * 0.65) * 28 +
-        Math.cos(i * 0.22) * 18;
-
-      const views = Math.max(
-        15,
-        Math.round(trend + variation)
-      );
-
-      const date = new Date();
-
-      date.setDate(
-        date.getDate() - (days - 1 - i)
-      );
-
-      dailyData.push({
-        date,
-        views
-      });
-    }
-
-    return dailyData;
-  }
-
-
-  // ==========================================================
-  // ANALYTICS — CONTENT COLLECTION
-  // Includes series episodes as individual content items.
-  // ==========================================================
-
-  function getAllAnalyticsContent() {
-
+  function getAnalyticsContent() {
     const items = [];
-
     contentData.forEach(item => {
-
       if (item.type === "series") {
-
         (item.seasons || []).forEach(season => {
-
           (season.episodes || []).forEach(episode => {
-
-            items.push({
-              ...episode,
-              type: "episode",
-              parentTitle: item.title
-            });
-
+            items.push({ ...episode, type: "episode", parentTitle: item.title });
           });
-
         });
-
+      } else {
+        items.push(item);
       }
-
-      items.push(item);
-
     });
-
     return items;
   }
 
-
-  // ==========================================================
-  // ANALYTICS — NUMBER FORMATTING
-  // ==========================================================
-
   function formatAnalyticsNumber(value) {
-
     return Number(value || 0).toLocaleString("en-GB");
   }
 
+  function analyticsPercent(value) {
+    return `${Number(value || 0).toFixed(1)}%`;
+  }
 
-  // ==========================================================
-  // ANALYTICS — CHART
-  // ==========================================================
+  function getAnalyticsSnapshot(days) {
+    const all = getAnalyticsContent();
+    const published = all.filter(item => item.status === "published");
+    const totalLifetimeViews = published.reduce((sum, item) => sum + Math.max(0, Number(item.views) || 0), 0);
+    const periodFactor = days / 90;
+    const views = Math.max(0, Math.round(totalLifetimeViews * Math.min(1, periodFactor) * 0.72));
+    const watchMinutes = Math.round(views * 3.8);
+    const subscribers = Math.round(views * 0.012);
+    const likes = Math.round(views * 0.041);
+    const comments = Math.round(views * 0.006);
+    const shares = Math.round(views * 0.003);
+    const impressions = Math.round(views * 4.6);
+    const engagedViews = likes + comments + shares;
+    const newViewers = Math.round(views * 0.68);
+    const returningViewers = Math.max(0, views - newViewers);
+    const averageViewDuration = views ? watchMinutes / views : 0;
+    const sources = [
+      { name: "Nettoon recommendations", share: 38, detail: "Home, suggested and discovery surfaces" },
+      { name: "Search", share: 26, detail: "Search results within Nettoon" },
+      { name: "Channel and creator pages", share: 17, detail: "Creator profiles and channel pages" },
+      { name: "External referrals", share: 11, detail: "Shared links and external websites" },
+      { name: "Direct and other", share: 8, detail: "Direct visits and unclassified sources" }
+    ];
+    const devices = [
+      { name: "Mobile", share: 61 },
+      { name: "Desktop", share: 25 },
+      { name: "Tablet", share: 9 },
+      { name: "Connected TV", share: 5 }
+    ];
+    const regions = [
+      { name: "Kenya", share: 31 },
+      { name: "Nigeria", share: 18 },
+      { name: "United States", share: 14 },
+      { name: "South Africa", share: 11 },
+      { name: "United Kingdom", share: 8 },
+      { name: "Other regions", share: 18 }
+    ];
+    const typeTotals = ["one-time", "episode", "shorts"].map(type => {
+      const list = published.filter(item => item.type === type);
+      return { type, label: type === "one-time" ? "One-time videos" : type === "episode" ? "Series episodes" : "Shorts", views: list.reduce((sum, item) => sum + (Number(item.views) || 0), 0), count: list.length };
+    });
+    const daily = [];
+    const now = new Date();
+    const weights = Array.from({ length: days }, (_, i) => 0.65 + (i / Math.max(1, days - 1)) * 0.7 + ((Math.sin(i * 1.71) + 1) * 0.12));
+    const weightTotal = weights.reduce((a, b) => a + b, 0) || 1;
+    weights.forEach((weight, i) => {
+      const date = new Date(now);
+      date.setDate(date.getDate() - (days - 1 - i));
+      daily.push({ date, views: Math.round(views * weight / weightTotal) });
+    });
+    const topContent = published.slice().sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0)).slice(0, 8);
+    return { days, all, published, views, watchMinutes, subscribers, likes, comments, shares, engagedViews, impressions, ctr: impressions ? views / impressions * 100 : 0, engagement: views ? engagedViews / views * 100 : 0, newViewers, returningViewers, averageViewDuration, sources, devices, regions, typeTotals, daily, topContent, estimatedRevenue: 0 };
+  }
 
   function renderAnalyticsChart(dailyData) {
-
-    if (!elements.analyticsChart) {
-      return;
-    }
-
-    const width = 900;
-    const height = 280;
-
-    const padding = {
-      top: 20,
-      right: 25,
-      bottom: 42,
-      left: 55
-    };
-
-    const chartWidth =
-      width - padding.left - padding.right;
-
-    const chartHeight =
-      height - padding.top - padding.bottom;
-
-    const maxViews = Math.max(
-      100,
-      ...dailyData.map(day => day.views)
-    );
-
-    const points = dailyData.map((day, index) => {
-
-      const x =
-        padding.left +
-        (
-          index /
-          Math.max(1, dailyData.length - 1)
-        ) *
-        chartWidth;
-
-      const y =
-        padding.top +
-        chartHeight -
-        (
-          day.views / maxViews
-        ) *
-        chartHeight;
-
-      return {
-        x,
-        y,
-        date: day.date,
-        views: day.views
-      };
-
-    });
-
-    const linePath = points
-      .map((point, index) =>
-        `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
-      )
-      .join(" ");
-
-    const firstPoint = points[0];
-    const lastPoint = points[points.length - 1];
-
-    const areaPath = [
-      linePath,
-      `L ${lastPoint.x} ${padding.top + chartHeight}`,
-      `L ${firstPoint.x} ${padding.top + chartHeight}`,
-      "Z"
-    ].join(" ");
-
-    const gridLines = [];
-
-    for (let i = 0; i <= 4; i++) {
-
-      const y =
-        padding.top +
-        (chartHeight / 4) * i;
-
-      const value =
-        Math.round(
-          maxViews -
-          (maxViews / 4) * i
-        );
-
-      gridLines.push(`
-        <line
-          class="analytics-grid-line"
-          x1="${padding.left}"
-          y1="${y}"
-          x2="${width - padding.right}"
-          y2="${y}"
-        />
-
-        <text
-          class="analytics-chart-label"
-          x="${padding.left - 10}"
-          y="${y + 4}"
-          text-anchor="end"
-        >${formatAnalyticsNumber(value)}</text>
-      `);
-    }
-
-    const labelIndexes = [
-      0,
-      Math.floor((dailyData.length - 1) / 3),
-      Math.floor((dailyData.length - 1) * 2 / 3),
-      dailyData.length - 1
-    ];
-
-    const dateLabels = [...new Set(labelIndexes)]
-      .map(index => {
-
-        const point = points[index];
-
-        return `
-          <text
-            class="analytics-chart-label"
-            x="${point.x}"
-            y="${height - 10}"
-            text-anchor="middle"
-          >${point.date.toLocaleDateString(
-            "en-GB",
-            {
-              day: "2-digit",
-              month: "short"
-            }
-          )}</text>
-        `;
-
-      })
-      .join("");
-
-    const markers = points
-      .filter((point, index) =>
-        index === 0 ||
-        index === points.length - 1 ||
-        index % Math.max(
-          1,
-          Math.floor(points.length / 7)
-        ) === 0
-      )
-      .map(point => `
-        <circle
-          class="analytics-chart-point"
-          cx="${point.x}"
-          cy="${point.y}"
-          r="4"
-        />
-      `)
-      .join("");
-
-    elements.analyticsChart.innerHTML = `
-      ${gridLines.join("")}
-
-      <path
-        class="analytics-chart-area"
-        d="${areaPath}"
-      />
-
-      <path
-        class="analytics-chart-line"
-        d="${linePath}"
-      />
-
-      ${markers}
-      ${dateLabels}
-    `;
+    const svg = elements.analyticsChart;
+    if (!svg) return;
+    const width = 900, height = 280;
+    const pad = { top: 18, right: 22, bottom: 42, left: 58 };
+    const chartW = width - pad.left - pad.right;
+    const chartH = height - pad.top - pad.bottom;
+    const max = Math.max(10, ...dailyData.map(d => d.views));
+    const points = dailyData.map((d, i) => ({
+      x: pad.left + (i / Math.max(1, dailyData.length - 1)) * chartW,
+      y: pad.top + chartH - (d.views / max) * chartH,
+      ...d
+    }));
+    const line = points.map((p, i) => `${i ? "L" : "M"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+    const area = `${line} L ${points[points.length - 1].x} ${pad.top + chartH} L ${points[0].x} ${pad.top + chartH} Z`;
+    const grid = Array.from({ length: 5 }, (_, i) => {
+      const y = pad.top + chartH * i / 4;
+      const value = Math.round(max * (4 - i) / 4);
+      return `<line class="analytics-grid-line" x1="${pad.left}" y1="${y}" x2="${width-pad.right}" y2="${y}"/><text class="analytics-chart-label" x="${pad.left-10}" y="${y+4}" text-anchor="end">${formatAnalyticsNumber(value)}</text>`;
+    }).join("");
+    const labelIndexes = [...new Set([0, Math.floor((points.length-1)/3), Math.floor((points.length-1)*2/3), points.length-1])];
+    const labels = labelIndexes.map(i => `<text class="analytics-chart-label" x="${points[i].x}" y="${height-10}" text-anchor="middle">${points[i].date.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</text>`).join("");
+    const markers = points.filter((p, i) => i === points.length-1 || i === 0 || i % Math.max(1, Math.floor(points.length/8)) === 0).map(p => `<circle class="analytics-chart-point" cx="${p.x}" cy="${p.y}" r="3.5"/>`).join("");
+    svg.innerHTML = `${grid}<path class="analytics-chart-area" d="${area}"/><path class="analytics-chart-line" d="${line}"/>${markers}${labels}`;
   }
 
-
-  // ==========================================================
-  // ANALYTICS — TOP CONTENT
-  // ==========================================================
-
-  function renderAnalyticsTopContent() {
-
-    if (!elements.analyticsTopContent) {
+  function renderAnalyticsTopContent(items) {
+    const target = elements.analyticsTopContent;
+    if (!target) return;
+    if (!items.length) {
+      target.innerHTML = `<tr><td colspan="5">No published content is available in this reporting view.</td></tr>`;
       return;
     }
-
-    const topItems = getAllAnalyticsContent()
-      .filter(item => item.status === "published")
-      .sort((a, b) =>
-        (b.views || 0) - (a.views || 0)
-      )
-      .slice(0, 5);
-
-    if (!topItems.length) {
-
-      elements.analyticsTopContent.innerHTML = `
-        <tr>
-          <td colspan="4">
-            No published content available.
-          </td>
-        </tr>
-      `;
-
-      return;
-    }
-
-    elements.analyticsTopContent.innerHTML =
-      topItems.map(item => {
-
-        const type =
-          item.type === "one-time"
-            ? "One-time video"
-            : item.type === "shorts"
-              ? "Short"
-              : item.type === "episode"
-                ? `Episode · ${escapeHTML(item.parentTitle || "")}`
-                : "Series";
-
-        return `
-          <tr>
-            <td>
-              <span class="analytics-content-name">
-                ${escapeHTML(item.title)}
-              </span>
-            </td>
-
-            <td>
-              <span class="analytics-content-type">
-                ${type}
-              </span>
-            </td>
-
-            <td>
-              <span class="analytics-status">
-                Published
-              </span>
-            </td>
-
-            <td>
-              <strong>
-                ${formatAnalyticsNumber(item.views)}
-              </strong>
-            </td>
-          </tr>
-        `;
-
-      }).join("");
+    target.innerHTML = items.map((item, index) => {
+      const label = item.type === "one-time" ? "One-time video" : item.type === "shorts" ? "Short" : `Episode${item.parentTitle ? ` · ${escapeHTML(item.parentTitle)}` : ""}`;
+      const views = Number(item.views) || 0;
+      const average = Math.max(0, Math.round(views * 3.8));
+      return `<tr><td><span class="analytics-rank">${index + 1}</span><span class="analytics-content-name">${escapeHTML(item.title || "Untitled")}</span></td><td><span class="analytics-content-type">${label}</span></td><td><strong>${formatAnalyticsNumber(views)}</strong></td><td>${formatAnalyticsNumber(average)} min</td><td><span class="analytics-status">Published</span></td></tr>`;
+    }).join("");
   }
 
-
-  // ==========================================================
-  // ANALYTICS — COMPLETE RENDER
-  // ==========================================================
+  function renderAnalyticsBars(targetId, rows, valueLabel = "share") {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    target.innerHTML = rows.map(row => `<div class="analytics-bar-row"><div class="analytics-bar-meta"><span>${escapeHTML(row.name)}</span><strong>${row[valueLabel]}%</strong></div><div class="analytics-bar-track"><span style="width:${Math.max(0, Math.min(100, row[valueLabel]))}%"></span></div></div>`).join("");
+  }
 
   function renderAnalytics() {
-
-    const days =
-      Number(state.analyticsRange) || 28;
-
-    const dailyData =
-      getAnalyticsDailyData(days);
-
-    const totalViews =
-      dailyData.reduce(
-        (total, day) => total + day.views,
-        0
-      );
-
-    // Demonstration calculations only.
-    const watchHours =
-      Math.round(totalViews * 0.045);
-
-    const subscribers =
-      Math.round(totalViews * 0.008);
-
-    const likes =
-      Math.round(totalViews * 0.035);
-
-    const comments =
-      Math.round(totalViews * 0.004);
-
-    const shares =
-      Math.round(totalViews * 0.002);
-
-    const engagement =
-      totalViews
-        ? (
-            (likes + comments + shares) /
-            totalViews
-          ) * 100
-        : 0;
-
-    const newViewers =
-      Math.round(totalViews * 0.62);
-
-    const returningViewers =
-      totalViews - newViewers;
-
-    setText(
-      document.getElementById("analytics-total-views"),
-      formatAnalyticsNumber(totalViews)
-    );
-
-    setText(
-      document.getElementById("analytics-watch-time"),
-      `${formatAnalyticsNumber(watchHours)} hrs`
-    );
-
-    setText(
-      document.getElementById("analytics-subscribers"),
-      `+${formatAnalyticsNumber(subscribers)}`
-    );
-
-    setText(
-      document.getElementById("analytics-engagement"),
-      `${engagement.toFixed(1)}%`
-    );
-
-    setText(
-      document.getElementById("analytics-audience-subscribers"),
-      `+${formatAnalyticsNumber(subscribers)}`
-    );
-
-    setText(
-      document.getElementById("analytics-returning-viewers"),
-      formatAnalyticsNumber(returningViewers)
-    );
-
-    setText(
-      document.getElementById("analytics-new-viewers"),
-      formatAnalyticsNumber(newViewers)
-    );
-
-    setText(
-      document.getElementById("analytics-likes"),
-      formatAnalyticsNumber(likes)
-    );
-
-    setText(
-      document.getElementById("analytics-comments"),
-      formatAnalyticsNumber(comments)
-    );
-
-    setText(
-      document.getElementById("analytics-shares"),
-      formatAnalyticsNumber(shares)
-    );
-
-    renderAnalyticsChart(dailyData);
-
-    renderAnalyticsTopContent();
+    const days = Number(state.analyticsRange) || 28;
+    const data = getAnalyticsSnapshot(days);
+    const put = (id, value) => setText(document.getElementById(id), value);
+    put("analytics-total-views", formatAnalyticsNumber(data.views));
+    put("analytics-watch-time", `${(data.watchMinutes / 60).toFixed(1)} hrs`);
+    put("analytics-subscribers", `+${formatAnalyticsNumber(data.subscribers)}`);
+    put("analytics-engagement", analyticsPercent(data.engagement));
+    put("analytics-impressions", formatAnalyticsNumber(data.impressions));
+    put("analytics-ctr", analyticsPercent(data.ctr));
+    put("analytics-average-duration", `${data.averageViewDuration.toFixed(1)} min`);
+    put("analytics-returning-viewers", formatAnalyticsNumber(data.returningViewers));
+    put("analytics-new-viewers", formatAnalyticsNumber(data.newViewers));
+    put("analytics-audience-subscribers", `+${formatAnalyticsNumber(data.subscribers)}`);
+    put("analytics-likes", formatAnalyticsNumber(data.likes));
+    put("analytics-comments", formatAnalyticsNumber(data.comments));
+    put("analytics-shares", formatAnalyticsNumber(data.shares));
+    put("analytics-period-label", `Last ${days} days`);
+    put("analytics-impressions-funnel", formatAnalyticsNumber(data.impressions));
+    put("analytics-ctr-funnel", analyticsPercent(data.ctr));
+    put("analytics-total-views-funnel", formatAnalyticsNumber(data.views));
+    put("analytics-total-content", formatAnalyticsNumber(data.published.length));
+    put("analytics-total-watch-minutes", formatAnalyticsNumber(data.watchMinutes));
+    renderAnalyticsChart(data.daily);
+    renderAnalyticsTopContent(data.topContent);
+    renderAnalyticsBars("analytics-traffic-sources", data.sources);
+    renderAnalyticsBars("analytics-device-breakdown", data.devices);
+    renderAnalyticsBars("analytics-geography", data.regions);
+    renderAnalyticsBars("analytics-content-types", data.typeTotals.map(x => ({ name: x.label, share: data.views ? Math.round(x.views / Math.max(1, data.typeTotals.reduce((s, t) => s + t.views, 0)) * 100) : 0 })));
+    put("analytics-retention-30", "68%");
+    put("analytics-retention-60", "44%");
+    put("analytics-retention-90", "27%");
+    put("analytics-retention-average", "3.8 min");
+    put("analytics-reporting-note", "Illustrative estimates derived from the prototype content records. Not live audience telemetry.");
   }
 
+  function exportAnalyticsCSV() {
+    const data = getAnalyticsSnapshot(Number(state.analyticsRange) || 28);
+    const rows = [
+      ["NETTOON Creator Analytics", `Last ${data.days} days`],
+      ["Metric", "Value", "Data status"],
+      ["Views", data.views, "Demonstration estimate"],
+      ["Watch time (minutes)", data.watchMinutes, "Demonstration estimate"],
+      ["Subscribers gained", data.subscribers, "Demonstration estimate"],
+      ["Engagement rate (%)", data.engagement.toFixed(2), "Demonstration estimate"],
+      ["Impressions", data.impressions, "Demonstration estimate"],
+      ["Click-through rate (%)", data.ctr.toFixed(2), "Demonstration estimate"],
+      ["Likes", data.likes, "Demonstration estimate"],
+      ["Comments", data.comments, "Demonstration estimate"],
+      ["Shares", data.shares, "Demonstration estimate"],
+      [], ["Top content", "Type", "Views"]
+    ];
+    data.topContent.forEach(item => rows.push([item.title, item.type, Number(item.views) || 0]));
+    const csv = rows.map(row => row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `nettoon-creator-analytics-${data.days}-days.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  const analyticsExportButton = document.getElementById("analytics-export");
+  if (analyticsExportButton) analyticsExportButton.addEventListener("click", exportAnalyticsCSV);
 
   // ==========================================================
   // ANALYTICS — DATE RANGE CONTROL
