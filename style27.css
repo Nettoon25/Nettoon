@@ -3805,3 +3805,20 @@ body.dark-mode .studio-profile-image img {
 @media(max-width:900px) { .analytics-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .analytics-header-actions { align-items:stretch; flex-direction:column; } .analytics-export { width:100%; } }
 @media(max-width:700px) { .analytics-page { width:calc(100% - 28px); } .analytics-insight-grid { grid-template-columns:1fr; } .analytics-header-actions { width:100%; } }
 @media(max-width:420px) { .analytics-metrics { grid-template-columns:1fr; } }
+
+
+.studio-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.studio-nav-icon img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
